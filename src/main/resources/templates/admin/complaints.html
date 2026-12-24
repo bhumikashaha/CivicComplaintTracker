@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/layout :: head('Complaints')}"></head>
+<body class="theme-admin">
+<div class="app-shell">
+    <th:block th:replace="~{admin/layout :: sidebar}"></th:block>
+    <div class="main-area">
+        <header th:replace="~{admin/layout :: topbar('Complaints')}"></header>
+        <main class="content">
+            <div th:replace="~{admin/layout :: flash}"></div>
+
+            <form th:action="@{/admin/complaints}" th:object="${filter}" method="get" class="card shadow-sm mb-3">
+                <div class="card-body">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label small mb-1">Search</label>
+                            <input type="text" class="form-control" th:field="*{keyword}" placeholder="ID, title, address">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small mb-1">Status</label>
+                            <select class="form-select" th:field="*{status}">
+                                <option value="">All</option>
+                                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small mb-1">Priority</label>
+                            <select class="form-select" th:field="*{priority}">
+                                <option value="">All</option>
+                                <option th:each="p : ${priorities}" th:value="${p}" th:text="${p}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small mb-1">Category</label>
+                            <select class="form-select" th:field="*{categoryId}">
+                                <option value="">All</option>
+                                <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small mb-1">Department</label>
+                            <select class="form-select" th:field="*{departmentId}">
+                                <option value="">All</option>
+                                <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small mb-1">Ward</label>
+                            <select class="form-select" th:field="*{wardId}">
+                                <option value="">All</option>
+                                <option th:each="w : ${wards}" th:value="${w.id}" th:text="${w.name}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small mb-1">From</label>
+                            <input type="date" class="form-control" th:field="*{from}">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small mb-1">To</label>
+                            <input type="date" class="form-control" th:field="*{to}">
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="overdue" value="true" id="overdue"
+                                       th:checked="${filter.overdue != null and filter.overdue}">
+                                <label class="form-check-label small" for="overdue">Overdue</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="escalated" value="true" id="escalated"
+                                       th:checked="${filter.escalated != null and filter.escalated}">
+                                <label class="form-check-label small" for="escalated">Escalated</label>
+                            </div>
+                        </div>
+                        <div class="col-md-1 d-grid">
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-funnel"></i></button>
+                        </div>
+                    </div>
+                    <div class="mt-2"><a th:href="@{/admin/complaints}" class="small">Clear filters</a></div>
+                </div>
+            </form>
+
+            <div class="card shadow-sm">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr><th>Tracking ID</th><th>Title</th><th>Category</th><th>Ward</th><th>Priority</th>
+                            <th>Status</th><th>Officer</th><th>SLA</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="c : ${complaints}">
+                            <td class="fw-semibold text-nowrap">
+                                <span th:text="${c.trackingId}"></span>
+                                <i class="bi bi-exclamation-octagon-fill text-danger ms-1" title="Escalated to Admin"
+                                   th:if="${c.escalatedToAdmin}"></i>
+                                <i class="bi bi-exclamation-triangle-fill text-warning ms-1" title="Escalated"
+                                   th:if="${c.escalationLevel > 0 and !c.escalatedToAdmin}"></i>
+                            </td>
+                            <td class="title-cell" th:text="${c.title}"></td>
+                            <td th:text="${c.category.name}"></td>
+                            <td th:text="${c.ward != null} ? ${c.ward.name} : '-'"></td>
+                            <td><span th:class="'badge pr-' + ${#strings.toLowerCase(c.priority)}" th:text="${c.priority}"></span></td>
+                            <td><span th:class="'badge badge-status st-' + ${#strings.toLowerCase(c.status)}" th:text="${c.status}"></span></td>
+                            <td class="small">
+                                <span th:if="${c.assignedOfficer != null}" th:text="${c.assignedOfficer.fullName}"></span>
+                                <span th:if="${c.assignedOfficer == null and c.status == 'SUBMITTED'}" class="badge bg-warning text-dark">Unassigned</span>
+                                <span th:if="${c.assignedOfficer == null and c.status != 'SUBMITTED'}">-</span>
+                            </td>
+                            <td class="text-nowrap small" th:classappend="${c.overdue} ? 'text-danger fw-semibold'"
+                                th:text="${c.slaLabel}"></td>
+                            <td><a class="btn btn-sm btn-outline-primary" th:href="@{/admin/complaints/{id}(id=${c.id})}">Open</a></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(complaints)}">
+                            <td colspan="9" class="text-center text-muted py-4">No complaints found.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <nav th:replace="~{admin/layout :: pagination('/admin/complaints')}"></nav>
+        </main>
+        <footer th:replace="~{admin/layout :: footer}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{admin/layout :: scripts}"></th:block>
+</body>
+</html>

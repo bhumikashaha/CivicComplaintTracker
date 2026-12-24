@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/layout :: head('Officers')}"></head>
+<body class="theme-admin">
+<div class="app-shell">
+    <th:block th:replace="~{admin/layout :: sidebar}"></th:block>
+    <div class="main-area">
+        <header th:replace="~{admin/layout :: topbar('Officers')}"></header>
+        <main class="content">
+            <div th:replace="~{admin/layout :: flash}"></div>
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 mb-0">All officers</h2>
+                <a th:href="@{/admin/officers/new}" class="btn btn-primary"><i class="bi bi-person-plus"></i> Add Officer</a>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr><th>Name</th><th>Username</th><th>Department</th><th>Ward</th><th>Level</th>
+                            <th>Status</th><th>Score</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="o : ${officers}" th:with="p=${scores[o.id]}">
+                            <td>
+                                <div class="fw-semibold" th:text="${o.fullName}"></div>
+                                <div class="small text-muted" th:text="${o.email}"></div>
+                            </td>
+                            <td th:text="${o.username}"></td>
+                            <td th:text="${o.department != null} ? ${o.department.name} : '-'"></td>
+                            <td th:text="${o.ward != null} ? ${o.ward.name} : 'All wards'"></td>
+                            <td><span class="badge" th:classappend="${o.officerLevel == 'SENIOR'} ? 'bg-dark' : 'bg-secondary'"
+                                      th:text="${o.officerLevel}"></span></td>
+                            <td><span class="badge" th:classappend="${o.accountStatus == 'ACTIVE'} ? 'bg-success' : 'bg-danger'"
+                                      th:text="${o.accountStatus}"></span></td>
+                            <td>
+                                <span th:if="${p != null and p.hasData}" class="fw-semibold" th:text="${p.score}"></span>
+                                <span th:unless="${p != null and p.hasData}" class="small text-muted">Not enough data</span>
+                            </td>
+                            <td class="text-nowrap">
+                                <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/officers/{id}/edit(id=${o.id})}">Edit</a>
+                                <button type="button" class="btn btn-sm btn-outline-danger" th:if="${o.accountStatus == 'ACTIVE'}"
+                                        data-confirm-title="Disable officer" data-confirm-label="Disable"
+                                        th:attr="data-confirm-action=@{/admin/officers/{id}/disable(id=${o.id})},data-confirm-message=|Are you sure you want to disable ${o.fullName}? They will not be able to log in and will get no new complaints.|">
+                                    Disable</button>
+                                <button type="button" class="btn btn-sm btn-outline-success" th:if="${o.accountStatus != 'ACTIVE'}"
+                                        data-confirm-title="Enable officer" data-confirm-label="Enable"
+                                        th:attr="data-confirm-action=@{/admin/officers/{id}/enable(id=${o.id})},data-confirm-message=|Enable the account of ${o.fullName}?|">
+                                    Enable</button>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(officers)}">
+                            <td colspan="8" class="text-center text-muted py-4">No officers yet.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-white fw-semibold"><i class="bi bi-trophy"></i> Performance leaderboard</div>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                        <tr><th>#</th><th>Officer</th><th>Department</th><th>Level</th><th>Resolved</th><th>On-time %</th>
+                            <th>Avg rating</th><th>Avg time (h)</th><th>Reopen %</th><th>Score</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="p, st : ${leaderboard}">
+                            <td th:text="${st.count}"></td>
+                            <td class="fw-semibold" th:text="${p.officerName}"></td>
+                            <td th:text="${p.department}"></td>
+                            <td th:text="${p.level}"></td>
+                            <td th:text="${p.totalResolved}"></td>
+                            <td th:text="${p.hasData} ? ${p.onTimePercent} : '-'"></td>
+                            <td th:text="${p.averageRating != null} ? ${p.averageRating} : '-'"></td>
+                            <td th:text="${p.hasData} ? ${p.averageResolutionHours} : '-'"></td>
+                            <td th:text="${p.hasData} ? ${p.reopenPercent} : '-'"></td>
+                            <td><span th:if="${p.hasData}" class="badge score-badge" th:text="${p.score}"></span>
+                                <span th:unless="${p.hasData}" class="small text-muted">Not enough data</span></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(leaderboard)}">
+                            <td colspan="10" class="text-center text-muted py-4">No officers yet.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{admin/layout :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{admin/layout :: confirmModal}"></div>
+<th:block th:replace="~{admin/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/layout :: head('Heatmap')}"></head>
+<body class="theme-admin">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<div class="app-shell">
+    <th:block th:replace="~{admin/layout :: sidebar}"></th:block>
+    <div class="main-area">
+        <header th:replace="~{admin/layout :: topbar('Complaint Heatmap')}"></header>
+        <main class="content">
+            <div th:replace="~{admin/layout :: flash}"></div>
+
+            <div class="card shadow-sm mb-3">
+                <div class="card-body">
+                    <div class="row g-2 align-items-end" id="heatFilter">
+                        <div class="col-md-3">
+                            <label class="form-label small mb-1" for="hf_categoryId">Category</label>
+                            <select class="form-select" id="hf_categoryId">
+                                <option value="">All</option>
+                                <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small mb-1" for="hf_status">Status</label>
+                            <select class="form-select" id="hf_status">
+                                <option value="">All</option>
+                                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small mb-1" for="hf_from">From</label>
+                            <input type="date" class="form-control" id="hf_from">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small mb-1" for="hf_to">To</label>
+                            <input type="date" class="form-control" id="hf_to">
+                        </div>
+                        <div class="col-md-3 d-flex gap-2 align-items-center">
+                            <button type="button" class="btn btn-primary" id="heatApply"><i class="bi bi-funnel"></i> Apply</button>
+                            <div class="form-check ms-2">
+                                <input class="form-check-input" type="checkbox" id="showMarkers">
+                                <label class="form-check-label small" for="showMarkers">Show markers</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-lg-9">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-white d-flex justify-content-between">
+                            <span class="fw-semibold">Where complaints are concentrated</span>
+                            <span class="small text-muted" id="heatCount"></span>
+                        </div>
+                        <div class="card-body p-2">
+                            <div id="heatMap" th:attr="data-url=@{/admin/heatmap/data}"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-white fw-semibold">Ward-wise count (all complaints)</div>
+                        <div class="table-responsive">
+                            <table class="table table-sm mb-0">
+                                <thead><tr><th>Ward</th><th class="text-end">Complaints</th></tr></thead>
+                                <tbody>
+                                <tr th:each="r : ${wardRows}">
+                                    <td th:text="${r.label}"></td>
+                                    <td class="text-end fw-semibold" th:text="${r.count}"></td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(wardRows)}">
+                                    <td colspan="2" class="text-center text-muted">No data</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{admin/layout :: footer}"></footer>
+    </div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<th:block th:replace="~{admin/layout :: scripts}"></th:block>
+</body>
+</html>

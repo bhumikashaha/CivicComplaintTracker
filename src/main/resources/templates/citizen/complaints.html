@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{citizen/layout :: head('My Complaints')}"></head>
+<body class="theme-citizen">
+<div class="app-shell">
+    <th:block th:replace="~{citizen/layout :: sidebar}"></th:block>
+    <div class="main-area">
+        <header th:replace="~{citizen/layout :: topbar('My Complaints')}"></header>
+        <main class="content">
+            <div th:replace="~{citizen/layout :: flash}"></div>
+
+            <form th:action="@{/citizen/complaints}" th:object="${filter}" method="get" class="card shadow-sm mb-3">
+                <div class="card-body">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label small mb-1">Search</label>
+                            <input type="text" class="form-control" th:field="*{keyword}" placeholder="ID, title, address">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small mb-1">Status</label>
+                            <select class="form-select" th:field="*{status}">
+                                <option value="">All</option>
+                                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small mb-1">Category</label>
+                            <select class="form-select" th:field="*{categoryId}">
+                                <option value="">All</option>
+                                <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small mb-1">From</label>
+                            <input type="date" class="form-control" th:field="*{from}">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small mb-1">To</label>
+                            <input type="date" class="form-control" th:field="*{to}">
+                        </div>
+                        <div class="col-md-1 d-grid">
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-funnel"></i></button>
+                        </div>
+                    </div>
+                    <div class="mt-2"><a th:href="@{/citizen/complaints}" class="small">Clear filters</a></div>
+                </div>
+            </form>
+
+            <div class="card shadow-sm">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr><th>Tracking ID</th><th>Title</th><th>Category</th><th>Priority</th><th>Status</th>
+                            <th>SLA</th><th>Created</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="c : ${complaints}">
+                            <td class="fw-semibold text-nowrap" th:text="${c.trackingId}"></td>
+                            <td class="title-cell" th:text="${c.title}"></td>
+                            <td th:text="${c.category.name}"></td>
+                            <td><span th:class="'badge pr-' + ${#strings.toLowerCase(c.priority)}" th:text="${c.priority}"></span></td>
+                            <td><span th:class="'badge badge-status st-' + ${#strings.toLowerCase(c.status)}" th:text="${c.status}"></span></td>
+                            <td class="text-nowrap small" th:classappend="${c.overdue} ? 'text-danger fw-semibold'"
+                                th:text="${c.slaLabel}"></td>
+                            <td class="text-nowrap small" th:text="${#temporals.format(c.createdAt, 'dd MMM yyyy')}"></td>
+                            <td><a class="btn btn-sm btn-outline-primary" th:href="@{/citizen/complaints/{id}(id=${c.id})}">View</a></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(complaints)}">
+                            <td colspan="8" class="text-center text-muted py-4">No complaints found.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <nav th:replace="~{citizen/layout :: pagination('/citizen/complaints')}"></nav>
+        </main>
+        <footer th:replace="~{citizen/layout :: footer}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{citizen/layout :: scripts}"></th:block>
+</body>
+</html>

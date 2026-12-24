@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/layout :: head('SLA Settings')}"></head>
+<body class="theme-admin">
+<div class="app-shell">
+    <th:block th:replace="~{admin/layout :: sidebar}"></th:block>
+    <div class="main-area">
+        <header th:replace="~{admin/layout :: topbar('SLA Settings')}"></header>
+        <main class="content">
+            <div th:replace="~{admin/layout :: flash}"></div>
+
+            <div class="row g-3">
+                <div class="col-lg-6">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-white fw-semibold"><i class="bi bi-stopwatch"></i> Resolution time by priority</div>
+                        <div class="card-body">
+                            <form th:action="@{/admin/sla}" method="post">
+                                <div class="mb-3" th:each="s : ${slaSettings}">
+                                    <label class="form-label" th:for="'sla_' + ${s.priority}">
+                                        <span th:class="'badge pr-' + ${#strings.toLowerCase(s.priority)}" th:text="${s.priority}"></span>
+                                        resolution hours
+                                    </label>
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" min="1" max="8760" required
+                                               th:id="'sla_' + ${s.priority}" th:name="${#strings.toLowerCase(s.priority)}"
+                                               th:value="${s.resolutionHours}">
+                                        <span class="input-group-text">hours</span>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Save SLA settings</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-white fw-semibold">How escalation works</div>
+                        <div class="card-body small">
+                            <ol class="mb-2">
+                                <li>A complaint gets a deadline = submission time + hours of its priority.</li>
+                                <li>If the deadline passes, the complaint is moved to a <strong>SENIOR officer</strong> of the same
+                                    department and gets a fresh deadline.</li>
+                                <li>If that deadline also passes (or no senior officer exists), it is flagged
+                                    <strong>Escalated to Admin</strong> and the admin is emailed.</li>
+                            </ol>
+                            <p class="mb-1">The checker runs every <code>app.sla.scheduler-interval-ms</code> milliseconds
+                                (default 15 minutes).</p>
+                            <p class="mb-0 text-muted">New values apply to new complaints (and to complaints whose priority or
+                                assignment changes). Existing deadlines are not changed.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{admin/layout :: footer}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{admin/layout :: scripts}"></th:block>
+</body>
+</html>

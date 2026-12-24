@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{officer/layout :: head('Dashboard')}"></head>
+<body class="theme-officer">
+<div class="app-shell">
+    <th:block th:replace="~{officer/layout :: sidebar}"></th:block>
+    <div class="main-area">
+        <header th:replace="~{officer/layout :: topbar('Dashboard')}"></header>
+        <main class="content">
+            <div th:replace="~{officer/layout :: flash}"></div>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                <h2 class="h5 mb-0">Welcome, <span th:text="${currentUser.fullName}"></span>
+                    <small class="text-muted" th:if="${currentUser.officerLevel != null}"
+                           th:text="'(' + ${currentUser.officerLevel} + ')'"></small></h2>
+                <a th:href="@{/officer/complaints}" class="btn btn-primary">
+                    <i class="bi bi-list-check"></i> Assigned Complaints</a>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-lg"><div class="stat-card"><i class="bi bi-inbox"></i>
+                    <div class="stat-value" th:text="${stats['assigned']}">0</div><div class="stat-label">Open assigned</div></div></div>
+                <div class="col-6 col-lg"><div class="stat-card"><i class="bi bi-tools"></i>
+                    <div class="stat-value" th:text="${stats['inProgress']}">0</div><div class="stat-label">In progress</div></div></div>
+                <div class="col-6 col-lg"><div class="stat-card"><i class="bi bi-check2-circle"></i>
+                    <div class="stat-value" th:text="${stats['resolvedThisMonth']}">0</div><div class="stat-label">Resolved this month</div></div></div>
+                <div class="col-6 col-lg"><div class="stat-card stat-danger"><i class="bi bi-alarm"></i>
+                    <div class="stat-value" th:text="${stats['overdue']}">0</div><div class="stat-label">Overdue</div></div></div>
+                <div class="col-6 col-lg"><div class="stat-card stat-warning"><i class="bi bi-exclamation-triangle"></i>
+                    <div class="stat-value" th:text="${stats['escalated']}">0</div><div class="stat-label">Escalated to me</div></div></div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-lg-7">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-white fw-semibold"><i class="bi bi-stopwatch"></i> SLA countdown (nearest deadlines)</div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead><tr><th>Tracking ID</th><th>Priority</th><th>SLA</th><th></th></tr></thead>
+                                <tbody>
+                                <tr th:each="c : ${slaList}">
+                                    <td>
+                                        <div class="fw-semibold" th:text="${c.trackingId}"></div>
+                                        <div class="small text-muted title-cell" th:text="${c.title}"></div>
+                                    </td>
+                                    <td><span th:class="'badge pr-' + ${#strings.toLowerCase(c.priority)}" th:text="${c.priority}"></span></td>
+                                    <td class="text-nowrap small" th:classappend="${c.overdue} ? 'text-danger fw-semibold'"
+                                        th:text="${c.slaLabel}"></td>
+                                    <td><a class="btn btn-sm btn-outline-primary"
+                                           th:href="@{/officer/complaints/{id}(id=${c.id})}">Open</a></td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(slaList)}">
+                                    <td colspan="4" class="text-center text-muted py-4">No open complaints. Good work!</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="card shadow-sm mb-3">
+                        <div class="card-header bg-white fw-semibold">My performance score</div>
+                        <div class="card-body text-center">
+                            <div th:if="${performance.hasData}">
+                                <div class="score-circle" th:text="${performance.score}">0</div>
+                                <div class="small text-muted mt-1">out of 100</div>
+                            </div>
+                            <div th:unless="${performance.hasData}" class="text-muted py-3">Not enough data yet</div>
+                            <a th:href="@{/officer/performance}" class="btn btn-sm btn-outline-primary mt-2">View details</a>
+                        </div>
+                    </div>
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-white fw-semibold">My complaints by status</div>
+                        <div class="card-body"><div class="chart-box"><canvas id="statusChart"></canvas></div></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{officer/layout :: footer}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{officer/layout :: scripts}"></th:block>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+    renderStatusChart('statusChart', /*[[${statusRows}]]*/ []);
+</script>
+</body>
+</html>

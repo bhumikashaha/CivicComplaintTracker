@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/layout :: head('Officer')}"></head>
+<body class="theme-admin">
+<div class="app-shell">
+    <th:block th:replace="~{admin/layout :: sidebar}"></th:block>
+    <div class="main-area">
+        <header th:replace="~{admin/layout :: topbar(${editing} ? 'Edit Officer' : 'Add Officer')}"></header>
+        <main class="content">
+            <div th:replace="~{admin/layout :: flash}"></div>
+
+            <a th:href="@{/admin/officers}" class="small"><i class="bi bi-arrow-left"></i> Back to officers</a>
+
+            <div class="card shadow-sm mt-2" style="max-width: 760px;">
+                <div class="card-body">
+                    <form th:action="${editing} ? @{/admin/officers/{id}/edit(id=${officerId})} : @{/admin/officers/new}"
+                          th:object="${officerForm}" method="post">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="fullName">Full name</label>
+                                <input type="text" class="form-control" id="fullName" th:field="*{fullName}" maxlength="100"
+                                       th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{fullName}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="email">Email</label>
+                                <input type="email" class="form-control" id="email" th:field="*{email}" maxlength="100"
+                                       th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{email}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="username">Username</label>
+                                <input type="text" class="form-control" id="username" th:field="*{username}" maxlength="30"
+                                       th:readonly="${editing}"
+                                       th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'">
+                                <div class="form-text" th:if="${editing}">Username cannot be changed.</div>
+                                <div class="invalid-feedback" th:errors="*{username}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="phone">Phone (optional)</label>
+                                <input type="text" class="form-control" id="phone" th:field="*{phone}" maxlength="10"
+                                       th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{phone}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="departmentId">Department</label>
+                                <select class="form-select" id="departmentId" th:field="*{departmentId}"
+                                        th:classappend="${#fields.hasErrors('departmentId')} ? 'is-invalid'">
+                                    <option value="">Select department</option>
+                                    <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}"></option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{departmentId}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="wardId">Ward (optional)</label>
+                                <select class="form-select" id="wardId" th:field="*{wardId}">
+                                    <option value="">All wards</option>
+                                    <option th:each="w : ${wards}" th:value="${w.id}" th:text="${w.name}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="officerLevel">Level</label>
+                                <select class="form-select" id="officerLevel" th:field="*{officerLevel}"
+                                        th:classappend="${#fields.hasErrors('officerLevel')} ? 'is-invalid'">
+                                    <option value="JUNIOR">JUNIOR</option>
+                                    <option value="SENIOR">SENIOR</option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{officerLevel}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="password"
+                                       th:text="${editing} ? 'New password (leave empty to keep the old one)' : 'Temporary password'">Password</label>
+                                <input type="password" class="form-control" id="password" th:field="*{password}"
+                                       th:required="${!editing}" autocomplete="new-password"
+                                       th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{password}"></div>
+                            </div>
+                        </div>
+                        <div class="alert alert-danger py-2 mt-3" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+                        <div class="mt-4 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary"
+                                    th:text="${editing} ? 'Save changes' : 'Create officer'">Save</button>
+                            <a th:href="@{/admin/officers}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{admin/layout :: footer}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{admin/layout :: scripts}"></th:block>
+</body>
+</html>

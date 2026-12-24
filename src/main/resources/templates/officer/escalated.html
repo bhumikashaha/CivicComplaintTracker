@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{officer/layout :: head('Escalated to Me')}"></head>
+<body class="theme-officer">
+<div class="app-shell">
+    <th:block th:replace="~{officer/layout :: sidebar}"></th:block>
+    <div class="main-area">
+        <header th:replace="~{officer/layout :: topbar('Escalated to Me')}"></header>
+        <main class="content">
+            <div th:replace="~{officer/layout :: flash}"></div>
+
+            <div class="alert alert-warning">
+                <i class="bi bi-info-circle"></i> These complaints missed the SLA deadline with the earlier officer and were
+                automatically escalated to you. They have a fresh deadline. Please resolve them on priority.
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr><th>Tracking ID</th><th>Title</th><th>Category</th><th>Priority</th><th>Status</th>
+                            <th>Escalation</th><th>SLA</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="c : ${complaints}">
+                            <td class="fw-semibold text-nowrap" th:text="${c.trackingId}"></td>
+                            <td class="title-cell" th:text="${c.title}"></td>
+                            <td th:text="${c.category.name}"></td>
+                            <td><span th:class="'badge pr-' + ${#strings.toLowerCase(c.priority)}" th:text="${c.priority}"></span></td>
+                            <td><span th:class="'badge badge-status st-' + ${#strings.toLowerCase(c.status)}" th:text="${c.status}"></span></td>
+                            <td class="small">
+                                <span th:if="${c.escalatedToAdmin}" class="badge bg-danger">Also flagged to Admin</span>
+                                <span th:unless="${c.escalatedToAdmin}" class="badge bg-warning text-dark">Senior level</span>
+                            </td>
+                            <td class="text-nowrap small" th:classappend="${c.overdue} ? 'text-danger fw-semibold'"
+                                th:text="${c.slaLabel}"></td>
+                            <td><a class="btn btn-sm btn-outline-primary" th:href="@{/officer/complaints/{id}(id=${c.id})}">Open</a></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(complaints)}">
+                            <td colspan="8" class="text-center text-muted py-4">No escalated complaints.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <nav th:replace="~{officer/layout :: pagination('/officer/escalated')}"></nav>
+        </main>
+        <footer th:replace="~{officer/layout :: footer}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{officer/layout :: scripts}"></th:block>
+</body>
+</html>

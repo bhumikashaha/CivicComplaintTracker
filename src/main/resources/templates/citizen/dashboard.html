@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{citizen/layout :: head('Dashboard')}"></head>
+<body class="theme-citizen">
+<div class="app-shell">
+    <th:block th:replace="~{citizen/layout :: sidebar}"></th:block>
+    <div class="main-area">
+        <header th:replace="~{citizen/layout :: topbar('Dashboard')}"></header>
+        <main class="content">
+            <div th:replace="~{citizen/layout :: flash}"></div>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                <h2 class="h5 mb-0">Welcome, <span th:text="${currentUser.fullName}"></span></h2>
+                <a th:href="@{/citizen/complaints/new}" class="btn btn-primary"><i class="bi bi-plus-circle"></i> New Complaint</a>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-lg-3"><div class="stat-card"><i class="bi bi-collection"></i>
+                    <div class="stat-value" th:text="${stats['total']}">0</div><div class="stat-label">Total</div></div></div>
+                <div class="col-6 col-lg-3"><div class="stat-card"><i class="bi bi-hourglass-split"></i>
+                    <div class="stat-value" th:text="${stats['open']}">0</div><div class="stat-label">Open</div></div></div>
+                <div class="col-6 col-lg-3"><div class="stat-card"><i class="bi bi-check-circle"></i>
+                    <div class="stat-value" th:text="${stats['resolved']}">0</div><div class="stat-label">Resolved (confirm pending)</div></div></div>
+                <div class="col-6 col-lg-3"><div class="stat-card"><i class="bi bi-lock"></i>
+                    <div class="stat-value" th:text="${stats['closed']}">0</div><div class="stat-label">Closed</div></div></div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-lg-8">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-white fw-semibold">Recent complaints</div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead><tr><th>Tracking ID</th><th>Category</th><th>Ward</th><th>Status</th><th></th></tr></thead>
+                                <tbody>
+                                <tr th:each="c : ${recent}">
+                                    <td class="fw-semibold" th:text="${c.trackingId}"></td>
+                                    <td th:text="${c.category.name}"></td>
+                                    <td th:text="${c.ward != null} ? ${c.ward.name} : '-'"></td>
+                                    <td><span th:class="'badge badge-status st-' + ${#strings.toLowerCase(c.status)}" th:text="${c.status}"></span></td>
+                                    <td><a class="btn btn-sm btn-outline-primary" th:href="@{/citizen/complaints/{id}(id=${c.id})}">View</a></td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(recent)}">
+                                    <td colspan="5" class="text-center text-muted py-4">You have not submitted any complaint yet.</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-white fw-semibold">My complaints by status</div>
+                        <div class="card-body"><div class="chart-box"><canvas id="statusChart"></canvas></div></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{citizen/layout :: footer}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{citizen/layout :: scripts}"></th:block>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+    renderStatusChart('statusChart', /*[[${statusRows}]]*/ []);
+</script>
+</body>
+</html>

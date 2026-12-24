@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{citizen/layout :: head('Citizen Login')}"></head>
+<body class="theme-citizen auth-page">
+<div class="auth-wrap">
+    <div class="auth-card">
+        <div class="auth-header">
+            <i class="bi bi-people-fill"></i>
+            <h1>Citizen Portal</h1>
+            <p>Report and track city problems</p>
+        </div>
+        <div class="auth-body">
+            <div th:if="${loginError}" class="alert alert-danger py-2" th:text="${loginError}"></div>
+            <div th:if="${logoutMessage}" class="alert alert-info py-2" th:text="${logoutMessage}"></div>
+            <div th:if="${successMessage}" class="alert alert-success py-2" th:text="${successMessage}"></div>
+
+            <form th:action="@{/citizen/login}" method="post">
+                <div class="mb-3">
+                    <label class="form-label" for="username">Username</label>
+                    <input type="text" class="form-control" id="username" name="username" required autofocus>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="password">Password</label>
+                    <input type="password" class="form-control" id="password" name="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Login</button>
+            </form>
+
+            <div class="d-flex justify-content-between mt-3 small">
+                <a th:href="@{/}"><i class="bi bi-arrow-left"></i> Back to Home</a>
+                <a th:href="@{/citizen/register}">New citizen? Register</a>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{citizen/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{officer/layout :: head('Officer Login')}"></head>
+<body class="theme-officer auth-page">
+<div class="auth-wrap">
+    <div class="auth-card">
+        <div class="auth-header">
+            <i class="bi bi-person-badge-fill"></i>
+            <h1>Officer Portal</h1>
+            <p>Resolve complaints within the SLA</p>
+        </div>
+        <div class="auth-body">
+            <div th:if="${loginError}" class="alert alert-danger py-2" th:text="${loginError}"></div>
+            <div th:if="${logoutMessage}" class="alert alert-info py-2" th:text="${logoutMessage}"></div>
+
+            <form th:action="@{/officer/login}" method="post">
+                <div class="mb-3">
+                    <label class="form-label" for="username">Username</label>
+                    <input type="text" class="form-control" id="username" name="username" required autofocus>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="password">Password</label>
+                    <input type="password" class="form-control" id="password" name="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Login</button>
+            </form>
+
+            <div class="mt-3 small">
+                <a th:href="@{/}"><i class="bi bi-arrow-left"></i> Back to Home</a>
+            </div>
+            <p class="small text-muted mt-2 mb-0">Officer accounts are created by the Admin. There is no self registration.</p>
+        </div>
+    </div>
+</div>
+<div th:replace="~{officer/layout :: scripts}"></div>
+</body>
+</html>

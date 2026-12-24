@@ -1,0 +1,108 @@
+/* ===================== Citizen portal theme (self-contained) ===================== */
+.theme-citizen { --portal-primary:#2563EB; --portal-accent:#60A5FA; --portal-light:#EFF6FF; --portal-dark:#1E40AF; --text-dark:#1e293b; }
+
+body.theme-citizen { background:var(--portal-light); color:var(--text-dark); min-height:100vh;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+
+/* buttons use the portal color */
+.theme-citizen .btn-primary { --bs-btn-bg:var(--portal-primary); --bs-btn-border-color:var(--portal-primary);
+    --bs-btn-hover-bg:var(--portal-dark); --bs-btn-hover-border-color:var(--portal-dark);
+    --bs-btn-active-bg:var(--portal-dark); --bs-btn-active-border-color:var(--portal-dark); --bs-btn-color:#fff; }
+.theme-citizen .btn-outline-primary { --bs-btn-color:var(--portal-primary); --bs-btn-border-color:var(--portal-primary);
+    --bs-btn-hover-bg:var(--portal-primary); --bs-btn-hover-border-color:var(--portal-primary); --bs-btn-hover-color:#fff;
+    --bs-btn-active-bg:var(--portal-dark); --bs-btn-active-border-color:var(--portal-dark); --bs-btn-active-color:#fff; }
+/* normal text links only (not buttons, pagination or sidebar menu) */
+.theme-citizen a:not(.btn):not(.page-link):not(.nav-link) { color:var(--portal-primary); }
+.theme-citizen .btn { text-decoration:none; }
+
+/* pagination */
+.theme-citizen .page-link { color:var(--portal-primary); }
+.theme-citizen .page-item.active .page-link { background:var(--portal-primary); border-color:var(--portal-primary); color:#fff; }
+
+/* ---------- layout ---------- */
+.app-shell { display:flex; min-height:100vh; }
+.main-area { margin-left:250px; flex:1; min-width:0; display:flex; flex-direction:column; }
+.content { flex:1; padding:1.25rem; }
+.page-footer { padding:.8rem 1.25rem; color:#64748b; text-align:center; }
+
+/* ---------- sidebar ---------- */
+.sidebar { position:fixed; top:0; left:0; bottom:0; width:250px; background:var(--portal-primary); color:#fff; z-index:1030; overflow-y:auto; }
+.sidebar-inner { display:flex; flex-direction:column; height:100%; min-height:100vh; width:100%; }
+.sidebar-offcanvas { background:var(--portal-primary); color:#fff; width:260px !important; }
+.sidebar-offcanvas .sidebar-inner { min-height:calc(100vh - 56px); }
+.brand { display:flex; align-items:center; gap:.7rem; padding:1.2rem 1rem; border-bottom:1px solid rgba(255,255,255,.2); }
+.brand i { font-size:1.8rem; }
+.brand-name { font-weight:700; line-height:1.15; }
+.brand small { opacity:.85; }
+.sidebar-menu { padding:.8rem .6rem; gap:.2rem; }
+.sidebar-menu .nav-link { color:rgba(255,255,255,.92); border-radius:8px; padding:.6rem .85rem; display:flex; align-items:center; gap:.65rem; }
+.sidebar-menu .nav-link:hover { background:rgba(255,255,255,.18); color:#fff; }
+.sidebar-menu .nav-link.active { background:var(--portal-accent); color:#0b2a5b; font-weight:700; }
+.sidebar-logout { margin-top:auto; padding:1rem; border-top:1px solid rgba(255,255,255,.2); }
+.btn-logout { background:rgba(255,255,255,.15); color:#fff; border:1px solid rgba(255,255,255,.4); }
+.btn-logout:hover { background:#fff; color:var(--portal-primary); }
+
+/* ---------- top bar ---------- */
+.topbar { position:sticky; top:0; z-index:1020; background:#fff; display:flex; align-items:center;
+    padding:.7rem 1.25rem; border-bottom:1px solid #dbeafe; box-shadow:0 1px 4px rgba(15,23,42,.06); }
+.topbar-title { font-size:1.15rem; margin:0; font-weight:700; color:var(--portal-primary); }
+.role-badge { background:var(--portal-primary); color:#fff; }
+
+@media (max-width: 991.98px) { .main-area { margin-left:0; } }
+
+/* ---------- cards ---------- */
+.card { border:0; border-radius:12px; }
+.card-header { border-radius:12px 12px 0 0 !important; }
+.stat-card { background:#fff; border-radius:12px; padding:1rem; box-shadow:0 2px 8px rgba(15,23,42,.06);
+    border-left:5px solid var(--portal-accent); position:relative; }
+.stat-card i { position:absolute; right:1rem; top:1rem; font-size:1.6rem; color:var(--portal-accent); }
+.stat-value { font-size:1.9rem; font-weight:700; color:var(--portal-primary); }
+.stat-label { color:#64748b; font-size:.85rem; }
+.chart-box { position:relative; height:260px; }
+
+/* ---------- badges ---------- */
+.badge { font-weight:600; }
+.badge-status { color:#fff; padding:.45em .75em; }
+.st-submitted { background:#6b7280; }
+.st-assigned { background:#3b82f6; }
+.st-in_progress { background:#f97316; }
+.st-resolved { background:#16a34a; }
+.st-closed { background:#1f2937; }
+.st-rejected { background:#dc2626; }
+.st-reopened { background:#7c3aed; }
+.st-merged { background:#9ca3af; }
+.pr-urgent { background:#dc2626; color:#fff; }
+.pr-high { background:#f97316; color:#fff; }
+.pr-medium { background:#facc15; color:#1f2937; }
+.pr-low { background:#16a34a; color:#fff; }
+
+/* ---------- tables ---------- */
+.table thead th { background:#f1f5f9; font-size:.82rem; text-transform:uppercase; letter-spacing:.03em; color:#475569; white-space:nowrap; }
+.title-cell { max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+/* ---------- complaint pages ---------- */
+.description-text { white-space:pre-line; }
+.detail-photo, .photo-preview { max-width:100%; max-height:260px; border-radius:10px; border:1px solid #cbd5e1; }
+#map { height:320px; border-radius:10px; border:1px solid #cbd5e1; }
+
+/* ---------- timeline ---------- */
+.timeline { list-style:none; position:relative; margin:0; padding-left:28px; }
+.timeline::before { content:""; position:absolute; left:9px; top:4px; bottom:4px; width:2px; background:#cbd5e1; }
+.timeline-item { position:relative; padding-bottom:1.1rem; }
+.timeline-item::before { content:""; position:absolute; left:-24px; top:5px; width:12px; height:12px; border-radius:50%;
+    background:var(--portal-primary); border:2px solid #fff; box-shadow:0 0 0 2px var(--portal-primary); }
+.timeline-remarks { margin:.2rem 0; white-space:pre-line; }
+
+/* ---------- login and register pages ---------- */
+body.auth-page { background:linear-gradient(135deg,#dbeafe,var(--portal-light)); }
+.auth-wrap { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+.auth-card { background:#fff; width:100%; max-width:420px; border-radius:16px; overflow:hidden; box-shadow:0 10px 32px rgba(30,64,175,.2); }
+.auth-card-wide { max-width:640px; }
+.auth-header { background:linear-gradient(135deg,var(--portal-primary),var(--portal-accent)); color:#fff; text-align:center; padding:1.6rem 1rem; }
+.auth-header i { font-size:2.4rem; }
+.auth-header h1 { font-size:1.4rem; margin:.4rem 0 .2rem; }
+.auth-header p { margin:0; opacity:.92; }
+.auth-body { padding:1.6rem; }
+
+/* ---------- AI panel ---------- */
+#aiDuplicates .list-group-item { padding:.5rem .7rem; }

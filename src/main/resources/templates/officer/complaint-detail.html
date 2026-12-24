@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{officer/layout :: head('Complaint Details')}"></head>
+<body class="theme-officer">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<div class="app-shell">
+    <th:block th:replace="~{officer/layout :: sidebar}"></th:block>
+    <div class="main-area">
+        <header th:replace="~{officer/layout :: topbar('Complaint Details')}"></header>
+        <main class="content">
+            <div th:replace="~{officer/layout :: flash}"></div>
+
+            <a th:href="@{/officer/complaints}" class="small"><i class="bi bi-arrow-left"></i> Back to assigned complaints</a>
+
+            <div class="row g-3 mt-1">
+                <div class="col-lg-8">
+
+                    <!-- main details -->
+                    <div class="card shadow-sm mb-3">
+                        <div class="card-body">
+                            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                                <div>
+                                    <div class="text-muted small">Tracking ID</div>
+                                    <h2 class="h4 mb-0" th:text="${complaint.trackingId}"></h2>
+                                </div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <span class="badge bg-warning text-dark" th:if="${complaint.escalationLevel > 0}">
+                                        <i class="bi bi-exclamation-triangle"></i> Escalated</span>
+                                    <span th:class="'badge pr-' + ${#strings.toLowerCase(complaint.priority)}" th:text="${complaint.priority}"></span>
+                                    <span th:class="'badge badge-status st-' + ${#strings.toLowerCase(complaint.status)}" th:text="${complaint.status}"></span>
+                                </div>
+                            </div>
+
+                            <h3 class="h6" th:text="${complaint.title}"></h3>
+                            <p class="description-text" th:text="${complaint.description}"></p>
+
+                            <div class="alert alert-info py-2 small" th:if="${complaint.priorityReason != null}">
+                                <i class="bi bi-stars"></i>
+                                <span th:text="${complaint.aiUsed} ? 'AI priority reason: ' : 'Priority note: '"></span>
+                                <span th:text="${complaint.priorityReason}"></span>
+                            </div>
+                            <div class="alert alert-warning py-2 small" th:if="${complaint.aiPhotoNote != null}">
+                                <i class="bi bi-image"></i> <strong>Photo may not match.</strong>
+                                <span th:text="${complaint.aiPhotoNote}"></span>
+                            </div>
+                            <div class="alert alert-secondary py-2 small" th:if="${complaint.possibleDuplicateIds != null}">
+                                <i class="bi bi-files"></i> The citizen submitted this complaint after a duplicate warning.
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-sm-6"><div class="small text-muted">Category</div><div th:text="${complaint.category.name}"></div></div>
+                                <div class="col-sm-6"><div class="small text-muted">Department</div><div th:text="${complaint.department.name}"></div></div>
+                                <div class="col-sm-6"><div class="small text-muted">Ward</div><div th:text="${complaint.ward != null} ? ${complaint.ward.name} : '-'"></div></div>
+                                <div class="col-sm-6"><div class="small text-muted">Address</div><div th:text="${complaint.address != null} ? ${complaint.address} : '-'"></div></div>
+                                <div class="col-sm-6"><div class="small text-muted">Citizen</div>
+                                    <div th:text="${complaint.citizen.fullName}"></div>
+                                    <div class="small" th:if="${complaint.citizen.phone != null}"
+                                         th:text="'Phone: ' + ${complaint.citizen.phone}"></div></div>
+                                <div class="col-sm-6"><div class="small text-muted">Submitted on</div>
+                                    <div th:text="${#temporals.format(complaint.createdAt, 'dd MMM yyyy, hh:mm a')}"></div></div>
+                                <div class="col-sm-6" th:if="${complaint.open}"><div class="small text-muted">SLA deadline</div>
+                                    <div th:text="${complaint.slaDeadline != null} ? ${#temporals.format(complaint.slaDeadline, 'dd MMM yyyy, hh:mm a')} : '-'"></div></div>
+                                <div class="col-sm-6" th:if="${complaint.open}"><div class="small text-muted">Time left</div>
+                                    <div th:text="${complaint.slaLabel}" th:classappend="${complaint.overdue} ? 'text-danger fw-semibold'"></div></div>
+                                <div class="col-sm-6" th:if="${complaint.reopenCount > 0}"><div class="small text-muted">Reopened</div>
+                                    <div th:text="${complaint.reopenCount} + ' time(s)'"></div></div>
+                                <div class="col-sm-6" th:if="${complaint.duplicateCount > 0}"><div class="small text-muted">Merged duplicates</div>
+                                    <div th:text="${complaint.duplicateCount}"></div></div>
+                            </div>
+
+                            <div class="row g-3 mt-1">
+                                <div class="col-md-6" th:if="${complaint.photoPath != null}">
+                                    <div class="small text-muted mb-1">Citizen's photo
+                                        <span class="badge bg-secondary" th:if="${complaint.aiPhotoLabel != null}"
+                                              th:text="'AI: ' + ${complaint.aiPhotoLabel}"></span></div>
+                                    <a th:href="@{'/uploads/' + ${complaint.photoPath}}" target="_blank" rel="noopener">
+                                        <img class="detail-photo" th:src="@{'/uploads/' + ${complaint.photoPath}}" alt="Complaint photo"></a>
+                                </div>
+                                <div class="col-md-6" th:if="${complaint.latitude != null}">
+                                    <div class="small text-muted mb-1">Location</div>
+                                    <div id="detailMap" th:attr="data-lat=${complaint.latitude},data-lng=${complaint.longitude}"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- resolution info (when resolved earlier) -->
+                    <div class="card shadow-sm mb-3 border-success" th:if="${complaint.resolutionRemarks != null}">
+                        <div class="card-header bg-success-subtle fw-semibold"><i class="bi bi-check2-circle"></i> Last resolution</div>
+                        <div class="card-body">
+                            <p class="mb-2" th:text="${complaint.resolutionRemarks}"></p>
+                            <div class="small text-muted" th:if="${complaint.resolvedAt != null}"
+                                 th:text="'Resolved on ' + ${#temporals.format(complaint.resolvedAt, 'dd MMM yyyy, hh:mm a')}"></div>
+                            <div class="mt-2" th:if="${complaint.resolutionPhotoPath != null}">
+                                <a th:href="@{'/uploads/' + ${complaint.resolutionPhotoPath}}" target="_blank" rel="noopener">
+                                    <img class="detail-photo" th:src="@{'/uploads/' + ${complaint.resolutionPhotoPath}}" alt="Resolution photo"></a>
+                            </div>
+                            <div class="mt-2" th:if="${complaint.rating != null}">Citizen rating:
+                                <strong th:text="${complaint.rating} + ' / 5'"></strong></div>
+                        </div>
+                    </div>
+
+                    <!-- start work -->
+                    <div class="card shadow-sm border-primary mb-3" th:if="${canStart}">
+                        <div class="card-body">
+                            <h3 class="h6"><i class="bi bi-play-circle"></i> Start work</h3>
+                            <p class="small text-muted mb-2">Mark the complaint as In Progress when your team starts working on it.</p>
+                            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#startModal">
+                                <i class="bi bi-play-fill"></i> Start Work</button>
+                        </div>
+                    </div>
+
+                    <!-- resolve -->
+                    <div class="card shadow-sm border-success mb-3" th:if="${canResolve}">
+                        <div class="card-header bg-success-subtle fw-semibold"><i class="bi bi-check2-square"></i> Mark as resolved</div>
+                        <div class="card-body">
+                            <form th:action="@{/officer/complaints/{id}/resolve(id=${complaint.id})}" method="post"
+                                  enctype="multipart/form-data" id="resolveForm">
+                                <div class="mb-3">
+                                    <label class="form-label" for="remarks">Resolution remarks (required)</label>
+                                    <textarea class="form-control" id="remarks" name="remarks" rows="3" minlength="5"
+                                              maxlength="2000" required placeholder="What was done to fix the problem?"></textarea>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label" for="resolutionPhoto">Resolution photo (required, JPG or PNG, max 2 MB)</label>
+                                    <input type="file" class="form-control" id="resolutionPhoto" name="photo"
+                                           accept="image/png,image/jpeg" required>
+                                    <div class="text-danger small mt-1" id="resolvePhotoError"></div>
+                                    <img id="resolvePhotoPreview" class="photo-preview mt-2 d-none" alt="Photo preview">
+                                </div>
+                                <button type="submit" class="btn btn-success"><i class="bi bi-check2-circle"></i> Mark Resolved</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- merge duplicates -->
+                    <div class="card shadow-sm border-warning mb-3" th:if="${canMerge and !#lists.isEmpty(possibleDuplicates)}">
+                        <div class="card-header bg-warning-subtle fw-semibold"><i class="bi bi-files"></i> Possible duplicates (your complaints only)</div>
+                        <div class="card-body">
+                            <p class="small text-muted">Select complaints that describe the same problem. They will be merged into this
+                                complaint. If 3 or more are merged, the priority is raised by one level.</p>
+                            <form th:action="@{/officer/complaints/{id}/merge(id=${complaint.id})}" method="post" id="mergeForm">
+                                <div class="form-check mb-2" th:each="d : ${possibleDuplicates}">
+                                    <input class="form-check-input" type="checkbox" name="duplicateIds" th:value="${d.id}"
+                                           th:id="'dup' + ${d.id}">
+                                    <label class="form-check-label" th:for="'dup' + ${d.id}">
+                                        <span class="fw-semibold" th:text="${d.trackingId}"></span> -
+                                        <span th:text="${d.title}"></span>
+                                        <span th:class="'badge badge-status st-' + ${#strings.toLowerCase(d.status)}" th:text="${d.status}"></span>
+                                    </label>
+                                </div>
+                                <button type="button" class="btn btn-warning" id="mergeBtn" data-bs-toggle="modal"
+                                        data-bs-target="#mergeModal"><i class="bi bi-diagram-2"></i> Merge selected</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="card shadow-sm mb-3" th:if="${!#lists.isEmpty(mergedChildren)}">
+                        <div class="card-header bg-white fw-semibold"><i class="bi bi-diagram-2"></i> Complaints merged into this one</div>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item" th:each="m : ${mergedChildren}">
+                                <span class="fw-semibold" th:text="${m.trackingId}"></span> -
+                                <span th:text="${m.title}"></span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-white fw-semibold"><i class="bi bi-clock-history"></i> Timeline</div>
+                        <div class="card-body">
+                            <ul th:replace="~{officer/layout :: timeline(${timeline})}"></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{officer/layout :: footer}"></footer>
+    </div>
+</div>
+
+<!-- Start modal -->
+<div class="modal fade" id="startModal" tabindex="-1" th:if="${canStart}">
+    <div class="modal-dialog">
+        <form class="modal-content" method="post" th:action="@{/officer/complaints/{id}/start(id=${complaint.id})}">
+            <div class="modal-header"><h5 class="modal-title">Start work</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <p>Are you sure you want to start work on this complaint? The citizen will be notified.</p>
+                <label class="form-label" for="startRemarks">Remarks (optional)</label>
+                <textarea class="form-control" id="startRemarks" name="remarks" rows="2" maxlength="500"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary">Yes, start work</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Merge modal -->
+<div class="modal fade" id="mergeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Merge duplicates</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <p class="mb-0">Are you sure you want to merge the selected complaints into
+                    <strong th:text="${complaint.trackingId}"></strong>? This cannot be undone. The citizens of the merged
+                    complaints will be emailed.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" form="mergeForm" class="btn btn-warning">Yes, merge</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<th:block th:replace="~{officer/layout :: scripts}"></th:block>
+</body>
+</html>

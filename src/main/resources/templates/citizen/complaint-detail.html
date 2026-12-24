@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{citizen/layout :: head('Complaint Details')}"></head>
+<body class="theme-citizen">
+<div class="app-shell">
+    <th:block th:replace="~{citizen/layout :: sidebar}"></th:block>
+    <div class="main-area">
+        <header th:replace="~{citizen/layout :: topbar('Complaint Details')}"></header>
+        <main class="content">
+            <div th:replace="~{citizen/layout :: flash}"></div>
+
+            <a th:href="@{/citizen/complaints}" class="small"><i class="bi bi-arrow-left"></i> Back to my complaints</a>
+
+            <div class="row g-3 mt-1">
+                <div class="col-lg-8">
+                    <div class="card shadow-sm mb-3">
+                        <div class="card-body">
+                            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                                <div>
+                                    <div class="text-muted small">Tracking ID</div>
+                                    <h2 class="h4 mb-0" th:text="${complaint.trackingId}"></h2>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <span th:class="'badge pr-' + ${#strings.toLowerCase(complaint.priority)}" th:text="${complaint.priority}"></span>
+                                    <span th:class="'badge badge-status st-' + ${#strings.toLowerCase(complaint.status)}" th:text="${complaint.status}"></span>
+                                </div>
+                            </div>
+                            <h3 class="h6" th:text="${complaint.title}"></h3>
+                            <p class="description-text" th:text="${complaint.description}"></p>
+
+                            <div class="alert alert-secondary py-2" th:if="${complaint.mergedInto != null}">
+                                <i class="bi bi-diagram-2"></i> This complaint was merged into
+                                <a th:href="@{'/track/' + ${complaint.mergedInto.trackingId}}" th:text="${complaint.mergedInto.trackingId}"></a>.
+                                Follow the progress using that tracking ID.
+                            </div>
+                            <div class="alert alert-danger py-2" th:if="${complaint.status == 'REJECTED'}">
+                                <strong>Rejected.</strong> Reason: <span th:text="${complaint.rejectReason}"></span>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-sm-6"><div class="small text-muted">Category</div><div th:text="${complaint.category.name}"></div></div>
+                                <div class="col-sm-6"><div class="small text-muted">Department</div><div th:text="${complaint.department.name}"></div></div>
+                                <div class="col-sm-6"><div class="small text-muted">Ward</div><div th:text="${complaint.ward != null} ? ${complaint.ward.name} : '-'"></div></div>
+                                <div class="col-sm-6"><div class="small text-muted">Address</div><div th:text="${complaint.address != null} ? ${complaint.address} : '-'"></div></div>
+                                <div class="col-sm-6"><div class="small text-muted">Assigned officer</div>
+                                    <div th:text="${complaint.assignedOfficer != null} ? ${complaint.assignedOfficer.fullName} : 'Not assigned yet'"></div></div>
+                                <div class="col-sm-6"><div class="small text-muted">Submitted on</div>
+                                    <div th:text="${#temporals.format(complaint.createdAt, 'dd MMM yyyy, hh:mm a')}"></div></div>
+                                <div class="col-sm-6" th:if="${complaint.open}"><div class="small text-muted">SLA deadline</div>
+                                    <div th:text="${complaint.slaDeadline != null} ? ${#temporals.format(complaint.slaDeadline, 'dd MMM yyyy, hh:mm a')} : '-'"></div></div>
+                                <div class="col-sm-6" th:if="${complaint.open}"><div class="small text-muted">Time left</div>
+                                    <div th:text="${complaint.slaLabel}" th:classappend="${complaint.overdue} ? 'text-danger fw-semibold'"></div></div>
+                                <div class="col-sm-6" th:if="${complaint.reopenCount > 0}"><div class="small text-muted">Reopened</div>
+                                    <div th:text="${complaint.reopenCount} + ' time(s)'"></div></div>
+                                <div class="col-sm-6" th:if="${complaint.latitude != null}"><div class="small text-muted">Location</div>
+                                    <a target="_blank" rel="noopener"
+                                       th:href="@{https://www.openstreetmap.org/(mlat=${complaint.latitude},mlon=${complaint.longitude})}">
+                                        <i class="bi bi-geo-alt"></i> View on map</a></div>
+                            </div>
+
+                            <div class="mt-3" th:if="${complaint.photoPath != null}">
+                                <div class="small text-muted mb-1">Your photo</div>
+                                <a th:href="@{'/uploads/' + ${complaint.photoPath}}" target="_blank" rel="noopener">
+                                    <img class="detail-photo" th:src="@{'/uploads/' + ${complaint.photoPath}}" alt="Complaint photo"></a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card shadow-sm mb-3 border-success" th:if="${complaint.resolutionRemarks != null}">
+                        <div class="card-header bg-success-subtle fw-semibold"><i class="bi bi-check2-circle"></i> Resolution</div>
+                        <div class="card-body">
+                            <p class="mb-2" th:text="${complaint.resolutionRemarks}"></p>
+                            <div class="small text-muted" th:if="${complaint.resolvedAt != null}"
+                                 th:text="'Resolved on ' + ${#temporals.format(complaint.resolvedAt, 'dd MMM yyyy, hh:mm a')}"></div>
+                            <div class="mt-2" th:if="${complaint.resolutionPhotoPath != null}">
+                                <a th:href="@{'/uploads/' + ${complaint.resolutionPhotoPath}}" target="_blank" rel="noopener">
+                                    <img class="detail-photo" th:src="@{'/uploads/' + ${complaint.resolutionPhotoPath}}" alt="Resolution photo"></a>
+                            </div>
+                            <div class="mt-2" th:if="${complaint.rating != null}">
+                                Your rating: <strong th:text="${complaint.rating} + ' / 5'"></strong>
+                                <span th:if="${complaint.feedback != null}" th:text="' - ' + ${complaint.feedback}"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card shadow-sm border-primary mb-3" th:if="${canClose}">
+                        <div class="card-body">
+                            <h3 class="h6"><i class="bi bi-question-circle"></i> Is your problem fixed?</h3>
+                            <p class="small text-muted mb-2">Please confirm and rate the work. If the problem still exists, you can reopen
+                                the complaint within <span th:text="${reopenDays}"></span> days of the resolution. If you do not respond,
+                                it is closed automatically.</p>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#closeModal">
+                                    <i class="bi bi-check2-circle"></i> Confirm and Close</button>
+                                <button type="button" class="btn btn-outline-danger" th:if="${canReopen}"
+                                        data-bs-toggle="modal" data-bs-target="#reopenModal">
+                                    <i class="bi bi-arrow-counterclockwise"></i> Reopen</button>
+                                <span class="small text-muted align-self-center" th:unless="${canReopen}">
+                                    The reopen period has ended.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-white fw-semibold"><i class="bi bi-clock-history"></i> Timeline</div>
+                        <div class="card-body">
+                            <ul th:replace="~{citizen/layout :: timeline(${timeline})}"></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{citizen/layout :: footer}"></footer>
+    </div>
+</div>
+
+<!-- Close modal -->
+<div class="modal fade" id="closeModal" tabindex="-1" th:if="${canClose}">
+    <div class="modal-dialog">
+        <form class="modal-content" method="post" th:action="@{/citizen/complaints/{id}/close(id=${complaint.id})}">
+            <div class="modal-header"><h5 class="modal-title">Confirm and close complaint</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <p>Are you sure the problem is solved? A closed complaint cannot be changed.</p>
+                <div class="mb-3">
+                    <label class="form-label" for="rating">Rating (required)</label>
+                    <select class="form-select" id="rating" name="rating" required>
+                        <option value="">Select rating</option>
+                        <option value="5">5 - Excellent</option>
+                        <option value="4">4 - Good</option>
+                        <option value="3">3 - Average</option>
+                        <option value="2">2 - Poor</option>
+                        <option value="1">1 - Very poor</option>
+                    </select>
+                </div>
+                <div class="mb-0">
+                    <label class="form-label" for="feedback">Feedback (optional)</label>
+                    <textarea class="form-control" id="feedback" name="feedback" rows="3" maxlength="1000"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-success">Yes, close it</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Reopen modal -->
+<div class="modal fade" id="reopenModal" tabindex="-1" th:if="${canReopen}">
+    <div class="modal-dialog">
+        <form class="modal-content" method="post" th:action="@{/citizen/complaints/{id}/reopen(id=${complaint.id})}">
+            <div class="modal-header"><h5 class="modal-title">Reopen complaint</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <p>Are you sure you want to reopen this complaint? It will go back to the same officer.</p>
+                <label class="form-label" for="reason">Why are you reopening? (required)</label>
+                <textarea class="form-control" id="reason" name="reason" rows="3" minlength="5" maxlength="500" required></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-danger">Reopen</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<th:block th:replace="~{citizen/layout :: scripts}"></th:block>
+</body>
+</html>

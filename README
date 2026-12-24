@@ -1,0 +1,55 @@
+# Civic Complaint Tracker
+
+Citizens report city problems, AI classifies and prioritises them, officers resolve them within an SLA,
+and the admin controls and analyses everything.
+
+**Stack:** Java 17, Spring Boot 3.5.7, Thymeleaf, Spring Security, Spring Data JPA, MySQL 8, Gemini API, Leaflet, Chart.js
+
+## 1. Setup
+1. Install JDK 17, Maven and MySQL 8. Start MySQL on localhost:3306.
+2. Open `src/main/resources/application.properties` and set `spring.datasource.password` to your MySQL root password.
+   The database `civic_complaint_db` is created automatically.
+
+## 2. Gmail (email notifications)
+1. Turn on 2-Step Verification in your Google account.
+2. Google Account -> Security -> App passwords -> create one (16 characters).
+3. Set `MAIL_USERNAME` and `MAIL_PASSWORD` environment variables, or edit `spring.mail.username/password`.
+Emails are sent asynchronously. If SMTP is not configured the app still works; failures are only logged.
+
+## 3. Gemini API key (AI features)
+1. Open https://aistudio.google.com/ and create an API key.
+2. Set the environment variable `GEMINI_API_KEY`, or edit `gemini.api-key`.
+3. Check the current model name and free limits on the Google AI site and update `gemini.model` if needed.
+If the key is empty or the API fails, a built-in keyword classifier is used, so complaints are never blocked.
+Never commit your API key to GitHub.
+
+## 4. Run
+```
+mvn spring-boot:run
+```
+Open http://localhost:8080
+
+## 5. Default logins (created on first run)
+| Portal  | URL             | Username   | Password     |
+|---------|-----------------|------------|--------------|
+| Admin   | /admin/login    | admin      | Admin@123    |
+| Officer | /officer/login  | officer1   | Officer@123  |
+| Citizen | /citizen/login  | citizen1   | Citizen@123  |
+
+Officers (all use password `Officer@123`):
+| Username | Department                    | Level  |
+|----------|-------------------------------|--------|
+| officer1 | Roads & Infrastructure        | SENIOR |
+| officer2 | Roads & Infrastructure        | JUNIOR |
+| officer3 | Sanitation & Solid Waste      | SENIOR |
+| officer4 | Sanitation & Solid Waste      | JUNIOR |
+| officer5 | Water Supply                  | JUNIOR |
+| officer6 | Street Lights & Electricity   | JUNIOR |
+
+Citizens: `citizen1` to `citizen5`, password `Citizen@123`.
+Departments without officers (Drainage, Parks, Public Health) show complaints as "Unassigned" until the admin creates an officer.
+Seed emails use the `@civic.local` domain, so seed emails are not delivered.
+
+## 6. Notes
+- Uploaded photos are saved in the `uploads/` folder (outside `static`). Do not commit it.
+- To test SLA escalation quickly: set `app.sla.scheduler-interval-ms=60000` and reduce hours in Admin -> SLA Settings.

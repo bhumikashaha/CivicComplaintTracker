@@ -1,0 +1,51 @@
+body.landing { background:#f8fafc; color:#1e293b; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; min-height:100vh; display:flex; flex-direction:column; }
+body.landing main { flex:1; }
+
+.landing-nav { background:#0f172a; }
+.landing-nav .nav-link { color:rgba(255,255,255,.85); }
+.landing-nav .nav-link:hover { color:#fff; }
+
+.hero { background:linear-gradient(135deg,#2563EB 0%,#0F766E 50%,#312E81 100%); color:#fff; padding:4rem 0; }
+
+.track-box { background:#fff; border-radius:14px; padding:1.5rem; box-shadow:0 4px 18px rgba(15,23,42,.08); max-width:820px; }
+
+.stat-box { background:#fff; border-radius:14px; padding:1.25rem; box-shadow:0 2px 10px rgba(15,23,42,.06); }
+.stat-number { font-size:2.2rem; font-weight:700; color:#0f172a; }
+
+.portal-card { color:#fff; border-radius:16px; padding:2rem 1.5rem; text-align:center; height:100%; box-shadow:0 6px 22px rgba(15,23,42,.15); transition:transform .15s; }
+.portal-card:hover { transform:translateY(-4px); }
+.portal-icon { font-size:2.6rem; }
+.portal-card h3 { margin-top:.5rem; }
+.portal-card p { min-height:3.2rem; opacity:.92; }
+.portal-citizen { background:linear-gradient(135deg,#2563EB,#60A5FA); }
+.portal-officer { background:linear-gradient(135deg,#0F766E,#2DD4BF); }
+.portal-admin   { background:linear-gradient(135deg,#312E81,#818CF8); }
+
+.landing-footer { background:#0f172a; color:#cbd5e1; }
+
+/* badges used on the public tracking page */
+.badge-status, .badge { font-weight:600; }
+.badge-status { color:#fff; padding:.45em .8em; }
+.st-submitted { background:#6b7280; }
+.st-assigned { background:#3b82f6; }
+.st-in_progress { background:#f97316; }
+.st-resolved { background:#16a34a; }
+.st-closed { background:#1f2937; }
+.st-rejected { background:#dc2626; }
+.st-reopened { background:#7c3aed; }
+.st-merged { background:#9ca3af; }
+.pr-urgent { background:#dc2626; color:#fff; }
+.pr-high { background:#f97316; color:#fff; }
+.pr-medium { background:#facc15; color:#1f2937; }
+.pr-low { background:#16a34a; color:#fff; }
+
+/* vertical timeline */
+.timeline { list-style:none; position:relative; margin:0 0 1rem; padding-left:28px; }
+.timeline::before { content:""; position:absolute; left:9px; top:4px; bottom:4px; width:2px; background:#cbd5e1; }
+.timeline-item { position:relative; padding-bottom:1rem; }
+.timeline-item::before { content:""; position:absolute; left:-24px; top:5px; width:12px; height:12px; border-radius:50%; background:#2563EB; border:2px solid #fff; box-shadow:0 0 0 2px #2563EB; }
+
+/* 403 and error pages */
+body.simple-page { background:#f1f5f9; min-height:100vh; display:flex; align-items:center; justify-content:center; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+.simple-card { background:#fff; border-radius:16px; padding:2.2rem; width:100%; max-width:440px; box-shadow:0 6px 24px rgba(15,23,42,.12); }
+.simple-icon { font-size:3.5rem; }

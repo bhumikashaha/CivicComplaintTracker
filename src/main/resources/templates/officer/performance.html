@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{officer/layout :: head('My Performance')}"></head>
+<body class="theme-officer">
+<div class="app-shell">
+    <th:block th:replace="~{officer/layout :: sidebar}"></th:block>
+    <div class="main-area">
+        <header th:replace="~{officer/layout :: topbar('My Performance')}"></header>
+        <main class="content">
+            <div th:replace="~{officer/layout :: flash}"></div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-lg-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body text-center">
+                            <div class="text-muted">Performance score</div>
+                            <div th:if="${performance.hasData}">
+                                <div class="score-circle my-3" th:text="${performance.score}">0</div>
+                                <div class="small text-muted">out of 100</div>
+                            </div>
+                            <div th:unless="${performance.hasData}" class="text-muted py-5">Not enough data</div>
+                            <div class="small text-muted mt-3">
+                                Assigned: <strong th:text="${performance.totalAssigned}">0</strong> &middot;
+                                Resolved: <strong th:text="${performance.totalResolved}">0</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="row g-3">
+                        <div class="col-6 col-md-3"><div class="stat-card"><i class="bi bi-clock-history"></i>
+                            <div class="stat-value" th:text="${performance.hasData} ? ${performance.onTimePercent} + '%' : '-'">-</div>
+                            <div class="stat-label">On-time resolved</div></div></div>
+                        <div class="col-6 col-md-3"><div class="stat-card"><i class="bi bi-star"></i>
+                            <div class="stat-value" th:text="${performance.averageRating != null} ? ${performance.averageRating} : '-'">-</div>
+                            <div class="stat-label">Average rating (of 5)</div></div></div>
+                        <div class="col-6 col-md-3"><div class="stat-card"><i class="bi bi-hourglass-split"></i>
+                            <div class="stat-value" th:text="${performance.hasData} ? ${performance.averageResolutionHours} + 'h' : '-'">-</div>
+                            <div class="stat-label">Avg resolution time</div></div></div>
+                        <div class="col-6 col-md-3"><div class="stat-card"><i class="bi bi-arrow-counterclockwise"></i>
+                            <div class="stat-value" th:text="${performance.hasData} ? ${performance.reopenPercent} + '%' : '-'">-</div>
+                            <div class="stat-label">Reopen rate</div></div></div>
+                    </div>
+                    <div class="card shadow-sm mt-3">
+                        <div class="card-header bg-white fw-semibold">How the score is calculated</div>
+                        <div class="card-body small">
+                            <code>score = 40 x onTimeRate + 30 x (avgRating / 5) + 20 x speedScore + 10 x (1 - reopenRate)</code>
+                            <ul class="mb-0 mt-2">
+                                <li><strong>onTimeRate</strong>: complaints resolved on or before the SLA deadline / total resolved</li>
+                                <li><strong>speedScore</strong>: average of max(0, 1 - resolution hours / SLA hours)</li>
+                                <li><strong>reopenRate</strong>: reopened complaints / total resolved</li>
+                                <li>If no citizen has rated yet, the rating part is skipped and the rest is scaled to 100.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-lg-6">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-white fw-semibold">Performance breakdown (%)</div>
+                        <div class="card-body"><div class="chart-box"><canvas id="metricsChart"></canvas></div></div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-white fw-semibold">My complaints by status</div>
+                        <div class="card-body"><div class="chart-box"><canvas id="statusChart"></canvas></div></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{officer/layout :: footer}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{officer/layout :: scripts}"></th:block>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+    var statusRows = /*[[${statusRows}]]*/ null;
+    var hasData = /*[[${performance.hasData}]]*/ false;
+    var onTime = /*[[${performance.onTimePercent}]]*/ 0;
+    var speed = /*[[${performance.speedScore}]]*/ 0;
+    var avgRating = /*[[${performance.averageRating}]]*/ null;
+    var reopen = /*[[${performance.reopenPercent}]]*/ 0;
+
+    renderStatusChart('statusChart', statusRows || []);
+    if (hasData) {
+        var ratingPercent = (avgRating === null) ? 0 : avgRating * 20;
+        var labels = ['On-time %', 'Speed score %', 'Rating (% of 5)', 'No-reopen %'];
+        var values = [onTime, speed, ratingPercent, 100 - reopen];
+        renderMetricsChart('metricsChart', labels, values);
+    } else {
+        renderMetricsChart('metricsChart', [], []);
+    }
+</script>
+</body>
+</html>

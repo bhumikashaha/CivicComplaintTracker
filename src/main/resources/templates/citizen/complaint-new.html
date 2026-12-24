@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{citizen/layout :: head('New Complaint')}"></head>
+<body class="theme-citizen">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<div class="app-shell">
+    <th:block th:replace="~{citizen/layout :: sidebar}"></th:block>
+    <div class="main-area">
+        <header th:replace="~{citizen/layout :: topbar('New Complaint')}"></header>
+        <main class="content">
+            <div th:replace="~{citizen/layout :: flash}"></div>
+
+            <div th:if="${duplicateWarning}" class="card border-warning mb-3">
+                <div class="card-header bg-warning-subtle fw-semibold">
+                    <i class="bi bi-exclamation-triangle"></i> Similar complaints already exist nearby
+                </div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item" th:each="d : ${duplicates}">
+                        <div class="d-flex flex-wrap justify-content-between gap-2">
+                            <div>
+                                <div class="fw-semibold" th:text="${d.trackingId} + ' - ' + ${d.title}"></div>
+                                <div class="small text-muted" th:text="${d.summary}"></div>
+                                <div class="small">
+                                    <span th:class="'badge badge-status st-' + ${#strings.toLowerCase(d.status)}" th:text="${d.status}"></span>
+                                    <span class="text-muted" th:text="${d.distanceMeters} + ' m away'"></span>
+                                </div>
+                            </div>
+                            <a class="btn btn-sm btn-outline-primary align-self-start" target="_blank" rel="noopener"
+                               th:href="@{'/track/' + ${d.trackingId}}">Same problem? View that complaint</a>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <form th:action="@{/citizen/complaints/new}" th:object="${complaintForm}" method="post"
+                  enctype="multipart/form-data" id="complaintForm">
+                <div class="row g-3">
+
+                    <div class="col-lg-7">
+                        <div class="card shadow-sm mb-3">
+                            <div class="card-header bg-white fw-semibold">1. Describe the problem</div>
+                            <div class="card-body">
+                                <label class="form-label" for="description">Description (English, Hindi or Marathi)</label>
+                                <textarea class="form-control" id="description" th:field="*{description}" rows="5"
+                                          minlength="15" maxlength="2000" required
+                                          th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"
+                                          placeholder="Example: There is a big pothole near the bus stop..."></textarea>
+                                <div class="invalid-feedback" th:errors="*{description}"></div>
+                                <div class="form-text text-end"><span id="descCount">0</span> / 2000</div>
+
+                                <div class="row g-3 mt-1">
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="wardId">Ward</label>
+                                        <select class="form-select" id="wardId" th:field="*{wardId}" required
+                                                th:classappend="${#fields.hasErrors('wardId')} ? 'is-invalid'">
+                                            <option value="">Select ward</option>
+                                            <option th:each="w : ${wards}" th:value="${w.id}" th:text="${w.name}"
+                                                    th:attr="data-lat=${w.centerLat},data-lng=${w.centerLng}"></option>
+                                        </select>
+                                        <div class="invalid-feedback" th:errors="*{wardId}"></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="address">Address / landmark</label>
+                                        <input type="text" class="form-control" id="address" th:field="*{address}" maxlength="255"
+                                               th:classappend="${#fields.hasErrors('address')} ? 'is-invalid'"
+                                               placeholder="Near bus stop, main road">
+                                        <div class="invalid-feedback" th:errors="*{address}"></div>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label" for="photo">Photo (optional, JPG or PNG, max 2 MB)</label>
+                                        <input type="file" class="form-control" id="photo" name="photo" accept="image/png,image/jpeg">
+                                        <div class="text-danger small mt-1" id="photoError"></div>
+                                        <img id="photoPreview" class="photo-preview mt-2 d-none" alt="Photo preview">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card shadow-sm">
+                            <div class="card-header bg-white fw-semibold">2. Pin the location on the map</div>
+                            <div class="card-body">
+                                <div class="d-flex flex-wrap gap-2 mb-2">
+                                    <button type="button" class="btn btn-outline-primary btn-sm" id="myLocationBtn">
+                                        <i class="bi bi-geo-alt"></i> Use my location</button>
+                                    <span class="small text-muted align-self-center" id="coordText">Click on the map to drop a pin.</span>
+                                </div>
+                                <div id="map"></div>
+                                <input type="hidden" id="latitude" th:field="*{latitude}">
+                                <input type="hidden" id="longitude" th:field="*{longitude}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-5">
+                        <div class="card shadow-sm mb-3">
+                            <div class="card-header bg-white fw-semibold">3. AI suggestion</div>
+                            <div class="card-body">
+                                <p class="small text-muted">AI suggests the category, department and priority. The priority
+                                    cannot be changed by you. The server checks everything again when you submit.</p>
+                                <button type="button" class="btn btn-primary w-100" id="analyzeBtn"
+                                        th:attr="data-url=@{/citizen/complaints/analyze}">
+                                    <i class="bi bi-stars"></i> Analyze with AI</button>
+                                <div class="alert alert-danger py-2 mt-3 d-none" id="aiError"></div>
+
+                                <div id="aiResult" class="d-none mt-3">
+                                    <div class="alert alert-warning py-2 d-none" id="aiNotice"></div>
+                                    <dl class="row mb-2 small">
+                                        <dt class="col-5">Category</dt><dd class="col-7" id="aiCategory"></dd>
+                                        <dt class="col-5">Department</dt><dd class="col-7" id="aiDepartment"></dd>
+                                        <dt class="col-5">Priority</dt><dd class="col-7"><span id="aiPriority"></span></dd>
+                                        <dt class="col-5">Reason</dt><dd class="col-7" id="aiReason"></dd>
+                                        <dt class="col-5">Title</dt><dd class="col-7" id="aiTitle"></dd>
+                                        <dt class="col-5 aiPhotoRow d-none">Photo shows</dt><dd class="col-7 aiPhotoRow d-none" id="aiPhoto"></dd>
+                                    </dl>
+                                    <div class="alert alert-warning py-2 d-none" id="aiPhotoWarn"></div>
+                                    <div id="aiDuplicatesBox" class="d-none">
+                                        <div class="fw-semibold small mb-1 text-warning-emphasis">
+                                            <i class="bi bi-exclamation-triangle"></i> Possible duplicates nearby</div>
+                                        <ul class="list-group small" id="aiDuplicates"></ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card shadow-sm">
+                            <div class="card-header bg-white fw-semibold">4. Category</div>
+                            <div class="card-body">
+                                <label class="form-label" for="categoryId">You may change the suggested category</label>
+                                <select class="form-select" id="categoryId" th:field="*{categoryId}">
+                                    <option value="">Let AI decide</option>
+                                    <option th:each="c : ${categories}" th:value="${c.id}"
+                                            th:text="${c.name} + ' (' + ${c.department.name} + ')'"></option>
+                                </select>
+                                <div class="d-grid gap-2 mt-3">
+                                    <button type="submit" class="btn btn-primary" id="submitBtn" th:unless="${duplicateWarning}">
+                                        <i class="bi bi-send"></i> Submit Complaint</button>
+                                    <button type="submit" name="submitAnyway" value="true" class="btn btn-warning"
+                                            id="submitAnywayBtn" th:if="${duplicateWarning}">
+                                        <i class="bi bi-send"></i> Submit anyway (my problem is different)</button>
+                                    <a th:href="@{/citizen/dashboard}" class="btn btn-outline-secondary">Cancel</a>
+                                </div>
+                                <p class="small text-muted mt-2 mb-0" th:if="${duplicateWarning}">
+                                    Select your photo again if you had added one. Browsers do not keep selected files.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </main>
+        <footer th:replace="~{citizen/layout :: footer}"></footer>
+    </div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<th:block th:replace="~{citizen/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{citizen/layout :: head('Track Complaint')}"></head>
+<body class="theme-citizen">
+<div class="app-shell">
+    <th:block th:replace="~{citizen/layout :: sidebar}"></th:block>
+    <div class="main-area">
+        <header th:replace="~{citizen/layout :: topbar('Track Complaint')}"></header>
+        <main class="content">
+            <div th:replace="~{citizen/layout :: flash}"></div>
+
+            <div class="card shadow-sm" style="max-width: 640px;">
+                <div class="card-body">
+                    <h2 class="h5"><i class="bi bi-search"></i> Track a complaint</h2>
+                    <p class="text-muted small">Enter a tracking ID. For your own complaint you see full details. For someone
+                        else's complaint only the public status page is shown.</p>
+                    <form th:action="@{/citizen/track}" method="get" class="row g-2">
+                        <div class="col-sm-9">
+                            <input type="text" name="trackingId" class="form-control" th:value="${trackingId}"
+                                   placeholder="CMP-20261222-AB12CD" maxlength="30" required>
+                        </div>
+                        <div class="col-sm-3 d-grid"><button type="submit" class="btn btn-primary">Track</button></div>
+                    </form>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{citizen/layout :: footer}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{citizen/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/layout :: head('Departments')}"></head>
+<body class="theme-admin">
+<div class="app-shell">
+    <th:block th:replace="~{admin/layout :: sidebar}"></th:block>
+    <div class="main-area">
+        <header th:replace="~{admin/layout :: topbar('Departments')}"></header>
+        <main class="content">
+            <div th:replace="~{admin/layout :: flash}"></div>
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 mb-0">Departments</h2>
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#deptModal">
+                    <i class="bi bi-plus-circle"></i> Add Department</button>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead><tr><th>Name</th><th>Description</th><th></th></tr></thead>
+                        <tbody>
+                        <tr th:each="d : ${departments}">
+                            <td class="fw-semibold" th:text="${d.name}"></td>
+                            <td th:text="${d.description}"></td>
+                            <td class="text-nowrap">
+                                <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#deptModal"
+                                        th:attr="data-id=${d.id},data-name=${d.name},data-description=${d.description}">Edit</button>
+                                <button type="button" class="btn btn-sm btn-outline-danger"
+                                        data-confirm-title="Delete department" data-confirm-label="Delete"
+                                        th:attr="data-confirm-action=@{/admin/departments/{id}/delete(id=${d.id})},data-confirm-message=|Are you sure you want to delete the department ${d.name}? It cannot be deleted if it is in use.|">
+                                    Delete</button>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(departments)}">
+                            <td colspan="3" class="text-center text-muted py-4">No departments.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{admin/layout :: footer}"></footer>
+    </div>
+</div>
+
+<div class="modal fade entity-modal" id="deptModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form class="modal-content" method="post" th:action="@{/admin/departments/save}">
+            <div class="modal-header">
+                <h5 class="modal-title" data-add="Add Department" data-edit="Edit Department">Add Department</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" name="id" data-field="id">
+                <div class="mb-3">
+                    <label class="form-label" for="deptName">Name</label>
+                    <input type="text" class="form-control" id="deptName" name="name" data-field="name" minlength="2" maxlength="100" required>
+                </div>
+                <div class="mb-0">
+                    <label class="form-label" for="deptDesc">Description (optional)</label>
+                    <input type="text" class="form-control" id="deptDesc" name="description" data-field="description" maxlength="255">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div th:replace="~{admin/layout :: confirmModal}"></div>
+<th:block th:replace="~{admin/layout :: scripts}"></th:block>
+</body>
+</html>

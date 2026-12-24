@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Civic Complaint Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/index.css}">
+</head>
+<body class="landing">
+
+<nav class="navbar navbar-expand-lg landing-nav">
+    <div class="container">
+        <a class="navbar-brand text-white fw-bold" th:href="@{/}">
+            <i class="bi bi-buildings-fill me-2"></i>Civic Complaint Tracker
+        </a>
+        <button class="navbar-toggler border-light" type="button" data-bs-toggle="collapse" data-bs-target="#topNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="topNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="#portals">Portals</a></li>
+                <li class="nav-item"><a class="nav-link" href="#track">Track Complaint</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/citizen/login}">Citizen Login</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<header class="hero text-center">
+    <div class="container">
+        <h1 class="display-5 fw-bold">Report a city problem. Track it until it is fixed.</h1>
+        <p class="lead mb-0">Potholes, garbage, water leakage, street lights and more. AI sorts your complaint, and officers
+            resolve it within a fixed time.</p>
+    </div>
+</header>
+
+<main class="container py-5">
+
+    <section id="track" class="track-box mx-auto mb-5">
+        <h2 class="h4 mb-3"><i class="bi bi-search me-2"></i>Track your complaint</h2>
+        <div th:if="${trackError}" class="alert alert-danger py-2" th:text="${trackError}"></div>
+        <form th:action="@{/track}" method="get" class="row g-2">
+            <div class="col-sm-9">
+                <input type="text" name="trackingId" class="form-control form-control-lg"
+                       placeholder="Enter tracking ID, e.g. CMP-20261222-AB12CD" maxlength="30" required>
+            </div>
+            <div class="col-sm-3 d-grid">
+                <button type="submit" class="btn btn-dark btn-lg">Track</button>
+            </div>
+        </form>
+        <p class="small text-muted mt-2 mb-0">No login needed. Only the status and progress are shown.</p>
+    </section>
+
+    <section class="row g-3 text-center mb-5">
+        <div class="col-md-4">
+            <div class="stat-box"><div class="stat-number" th:text="${stats['total']}">0</div><div>Total complaints</div></div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-box"><div class="stat-number" th:text="${stats['resolved']}">0</div><div>Resolved</div></div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-box"><div class="stat-number" th:text="${stats['inProgress']}">0</div><div>In progress</div></div>
+        </div>
+    </section>
+
+    <section id="portals">
+        <h2 class="h4 text-center mb-4">Choose your portal</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="portal-card portal-citizen">
+                    <i class="bi bi-people-fill portal-icon"></i>
+                    <h3>Citizen</h3>
+                    <p>Submit complaints with photo and map location, and track progress.</p>
+                    <a th:href="@{/citizen/login}" class="btn btn-light fw-semibold">Citizen Login</a>
+                    <div class="mt-2"><a th:href="@{/citizen/register}" class="link-light">New here? Register</a></div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="portal-card portal-officer">
+                    <i class="bi bi-person-badge-fill portal-icon"></i>
+                    <h3>Officer</h3>
+                    <p>See assigned complaints, update work and upload resolution photos.</p>
+                    <a th:href="@{/officer/login}" class="btn btn-light fw-semibold">Officer Login</a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="portal-card portal-admin">
+                    <i class="bi bi-shield-lock-fill portal-icon"></i>
+                    <h3>Admin</h3>
+                    <p>Manage officers, SLA, heatmap, reports and the AI weekly summary.</p>
+                    <a th:href="@{/admin/login}" class="btn btn-light fw-semibold">Admin Login</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="landing-footer text-center py-3">
+    <small>&copy; Civic Complaint Tracker</small>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

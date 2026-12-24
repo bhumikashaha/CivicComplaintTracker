@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/layout :: head('AI Weekly Summary')}"></head>
+<body class="theme-admin">
+<div class="app-shell">
+    <th:block th:replace="~{admin/layout :: sidebar}"></th:block>
+    <div class="main-area">
+        <header th:replace="~{admin/layout :: topbar('AI Weekly Summary')}"></header>
+        <main class="content">
+            <div th:replace="~{admin/layout :: flash}"></div>
+
+            <div class="card shadow-sm mb-3">
+                <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        <h2 class="h5 mb-1"><i class="bi bi-stars"></i> Last 7 days vs the 7 days before</h2>
+                        <div class="small text-muted">Java computes the statistics and the AI writes a short summary, trends and recommendations.</div>
+                        <div class="small text-warning-emphasis mt-1" th:unless="${aiConfigured}">
+                            AI is not configured (no API key). Only the computed statistics will be shown.</div>
+                    </div>
+                    <form th:action="@{/admin/summary/generate}" method="post">
+                        <button type="submit" class="btn btn-primary" id="generateBtn">
+                            <i class="bi bi-magic"></i> Generate summary</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="alert alert-secondary" th:if="${summary == null}">
+                No summary has been generated yet. Click <strong>Generate summary</strong>.
+            </div>
+
+            <div th:if="${summary != null}">
+                <div class="small text-muted mb-2"
+                     th:text="'Generated on ' + ${#temporals.format(summary.generatedAt, 'dd MMM yyyy, hh:mm a')}"></div>
+                <div class="alert alert-warning" th:if="${summary.notice != null}" th:text="${summary.notice}"></div>
+
+                <div class="row g-3">
+                    <div class="col-lg-7" th:if="${summary.aiUsed}">
+                        <div class="card shadow-sm mb-3">
+                            <div class="card-header bg-white fw-semibold">Summary</div>
+                            <div class="card-body"><p class="mb-0 description-text" th:text="${summary.summary}"></p></div>
+                        </div>
+                        <div class="card shadow-sm mb-3">
+                            <div class="card-header bg-white fw-semibold">Key trends</div>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item" th:each="t : ${summary.trends}" th:text="${t}"></li>
+                            </ul>
+                        </div>
+                        <div class="card shadow-sm">
+                            <div class="card-header bg-white fw-semibold">Recommendations</div>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item" th:each="r : ${summary.recommendations}" th:text="${r}"></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div th:class="${summary.aiUsed} ? 'col-lg-5' : 'col-lg-8'">
+                        <div class="card shadow-sm">
+                            <div class="card-header bg-white fw-semibold">Computed statistics</div>
+                            <ul class="list-group list-group-flush small">
+                                <li class="list-group-item" th:each="l : ${summary.statsLines}" th:text="${l}"></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{admin/layout :: footer}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{admin/layout :: scripts}"></th:block>
+</body>
+</html>

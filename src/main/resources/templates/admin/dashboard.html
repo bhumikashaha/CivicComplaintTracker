@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/layout :: head('Dashboard')}"></head>
+<body class="theme-admin">
+<div class="app-shell">
+    <th:block th:replace="~{admin/layout :: sidebar}"></th:block>
+    <div class="main-area">
+        <header th:replace="~{admin/layout :: topbar('Dashboard')}"></header>
+        <main class="content">
+            <div th:replace="~{admin/layout :: flash}"></div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-3"><a class="stat-link" th:href="@{/admin/complaints}"><div class="stat-card"><i class="bi bi-collection"></i>
+                    <div class="stat-value" th:text="${stats['total']}">0</div><div class="stat-label">Total complaints</div></div></a></div>
+                <div class="col-6 col-md-3"><a class="stat-link" th:href="@{/admin/complaints}"><div class="stat-card"><i class="bi bi-hourglass-split"></i>
+                    <div class="stat-value" th:text="${stats['open']}">0</div><div class="stat-label">Open</div></div></a></div>
+                <div class="col-6 col-md-3"><a class="stat-link" th:href="@{/admin/complaints(status='RESOLVED')}"><div class="stat-card"><i class="bi bi-check-circle"></i>
+                    <div class="stat-value" th:text="${stats['resolved']}">0</div><div class="stat-label">Resolved (awaiting citizen)</div></div></a></div>
+                <div class="col-6 col-md-3"><a class="stat-link" th:href="@{/admin/complaints(status='CLOSED')}"><div class="stat-card"><i class="bi bi-lock"></i>
+                    <div class="stat-value" th:text="${stats['closed']}">0</div><div class="stat-label">Closed</div></div></a></div>
+                <div class="col-6 col-md-4"><a class="stat-link" th:href="@{/admin/complaints(overdue='true')}"><div class="stat-card stat-danger"><i class="bi bi-alarm"></i>
+                    <div class="stat-value" th:text="${stats['overdue']}">0</div><div class="stat-label">Overdue</div></div></a></div>
+                <div class="col-6 col-md-4"><a class="stat-link" th:href="@{/admin/complaints(escalated='true')}"><div class="stat-card stat-warning"><i class="bi bi-exclamation-triangle"></i>
+                    <div class="stat-value" th:text="${stats['escalated']}">0</div><div class="stat-label">Escalated to Admin</div></div></a></div>
+                <div class="col-12 col-md-4"><a class="stat-link" th:href="@{/admin/complaints(status='UNASSIGNED')}"><div class="stat-card stat-warning"><i class="bi bi-person-x"></i>
+                    <div class="stat-value" th:text="${stats['unassigned']}">0</div><div class="stat-label">Unassigned</div></div></a></div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-lg-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-white fw-semibold">Complaints by status</div>
+                        <div class="card-body"><div class="chart-box"><canvas id="statusChart"></canvas></div></div>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-white fw-semibold">Complaints by category</div>
+                        <div class="card-body"><div class="chart-box"><canvas id="categoryChart"></canvas></div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="row g-3">
+                <div class="col-lg-6">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-white fw-semibold">Complaints by ward</div>
+                        <div class="card-body"><div class="chart-box"><canvas id="wardChart"></canvas></div></div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-white fw-semibold">Monthly trend (last 6 months)</div>
+                        <div class="card-body"><div class="chart-box"><canvas id="monthlyChart"></canvas></div></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{admin/layout :: footer}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{admin/layout :: scripts}"></th:block>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+    renderDoughnut('statusChart', /*[[${statusRows}]]*/ []);
+    renderBars('categoryChart', /*[[${categoryRows}]]*/ [], 'Complaints', true);
+    renderBars('wardChart', /*[[${wardRows}]]*/ [], 'Complaints', false);
+    renderLine('monthlyChart', /*[[${monthlyRows}]]*/ [], 'Complaints');
+</script>
+</body>
+</html>
